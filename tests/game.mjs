@@ -194,7 +194,7 @@ export function fullRounds(id) {
 
 // One disaster with each of those after it in the list.
 export function pairsOf(first) {
-  const clash = [['tide', 'storm'], ['tide', 'tremor'], ['tide', 'fire'], ['tide', 'rain'], ['tide', 'twister'], ['tremor', 'rain']].map(p => p.join());
+  const clash = [['tide', 'starfall'], ['tide', 'storm'], ['tide', 'tremor'], ['tide', 'fire'], ['tide', 'rain'], ['tide', 'twister'], ['tremor', 'rain']].map(p => p.join());
   for (const [i, a] of DISASTERS.entries()) if (a === first) for (const b of DISASTERS.slice(i + 1)) {
     const g = new Game(16, { only: [a, b], luckSeed: i * 7 + 3 }); g.until('live', careful(g)); g.step();
     const seen = DISASTERS.filter(d => g.players[0].view[d]); assert.equal(seen.length, clash.includes(`${a},${b}`) ? 1 : 2, `${a} and ${b}`);

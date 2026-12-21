@@ -235,7 +235,7 @@ end
 local disasters = {
     {
         id = "tide", name = "KING TIDE", tip = "The sea is rising. Climb as high as you can.",
-        clash = {storm = true, tremor = true, fire = true, rain = true, twister = true},
+        clash = {storm = true, tremor = true, fire = true, rain = true, twister = true, starfall = true}, -- too little high ground to share
         step = function() water = SEA + (PEAK - SEA) * math.min(1, elapsed / 52) end,
         -- The harm is in beat(): deep water hurts whether it is the tide or the sea.
     },
@@ -545,24 +545,15 @@ local function viewOf(me, p)
     return v
 end
 
--- Scenery only looks solid. It is placed while the script loads, once.
-for _, home in ipairs(isles) do
-    for _, p in ipairs(home.props) do
+-- Scenery only looks solid. It is placed while the script loads, once. Heights in the
+-- data are absolute, and the game wants them above the local ground.
+local function decorate(list)
+    for _, p in ipairs(list) do
         landscape.place(p[1], p[2], p[3] - landscape.height(p[2], p[4]), p[4], p[5], p[6])
     end
 end
-landscape.place("siren", 0, 0, -5)
-for side = 0, 3 do
-    local a = (side + 0.5) * math.pi / 2
-    landscape.place("bench", 8.5 * math.sin(a), 0, 8.5 * math.cos(a), a)
-end
-for i = 0, 25 do
-    local a = i * math.pi / 13
-    landscape.place("rail", 13 * math.sin(a), 0, 13 * math.cos(a), a)
-end
-for x = -165, 165, 30 do
-    for z = -165, 165, 30 do landscape.place("sea", x, SEA - landscape.height(x, z), z) end
-end
+decorate(world.data.isles.world)
+for _, home in ipairs(isles) do decorate(home.props) end
 
 hook.Add("Start", "Isles.start", function()
     clearIsle() -- anything a previous session left in world storage

@@ -2,9 +2,11 @@
 
 Hear the siren, learn what is coming, and be standing when it stops. A survival world for [Project MMO](https://brickwall.dev/mmo/), for 1 to 16 players.
 
+![Saltmarket, drawn by the preview tool](town.png)
+
 ![The map from above](preview.png)
 
-Everyone waits on the Lookout in the middle of the sea. Each round takes them to one of three isles, names a disaster, and gives them eight seconds before 75 seconds of it. The fallen watch from the Lookout until the next round. From round four, half the rounds bring two at once. Streaks and rounds survived are saved.
+Everyone waits on the Lookout in the middle of the sea. Each round takes them to one of three isles, names a disaster, and gives them eight seconds before 75 seconds of it. The fallen watch from the Lookout until the next round. From round four, up to half the rounds bring two at once, though the tide always comes alone. Streaks and rounds survived are saved.
 
 | Isle | Character |
 | --- | --- |
@@ -26,6 +28,7 @@ Everyone waits on the Lookout in the middle of the sea. Each round takes them to
 
 - `scripts/server/rounds.luau` holds the rounds and the disasters. Each disaster is one entry in `disasters`, with a `step` and a `touch` function. Timings are at the top.
 - `scripts/client/screen.luau` draws the markers, effects and screen.
-- `tools/build.mjs` writes the map, models, sounds and `world.json`. Run `node tools/build.mjs` after editing it.
-- `node tools/preview.mjs` redraws the picture above.
+- `tools/kit.mjs` holds the generators: houses, trees, rocks, paving, windows, stonework, machines. Each takes a seed.
+- `tools/build.mjs` lays out the isles, dresses every wall, edge and ramp by rule, and writes the map, models, sounds and `world.json`. Run `node tools/build.mjs` after editing it.
+- `node tools/preview.mjs` redraws the map. `node tools/preview.mjs town.png 34,17,-60,-4,2,-100` draws a view from one point toward another. It shows shape, colour and shadow, not the game's surface patterns or lamps.
 - `node --test` runs the checks: every disaster with 1 and 16 simulated players on the real map. They use a mock of the engine, so playtest after changes too.

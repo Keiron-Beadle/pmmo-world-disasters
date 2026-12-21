@@ -12,6 +12,7 @@ local pulse = 0      -- time of the next effects that repeat
 local drops = 0      -- time of the next rain
 local quake = 0      -- time of the next shake
 local smoke = 0      -- time of the next puffs of smoke
+local breeze = 0     -- time of the next drifting motes
 local roaring = false
 local SEA = -1.2
 local TILE = 30
@@ -116,6 +117,7 @@ hook.Add("Render", "Isles.scene", function(dt)
                 scene.model(rockIds[rocks], "meteor", s.x + left * 16, s.y + left * 48, s.z - left * 9, clock * 4)
             end
             if s.kind == 1 and left < 1.1 then
+                if pulsing then scene.light({x = s.x + left * 16, y = s.y + left * 48, z = s.z - left * 9}, {color = "ff7a2a", size = 20, lifetime = 0.3, energy = 4}) end
                 scene.trail(markIds[i], {x = s.x + left * 16, y = s.y + left * 48, z = s.z - left * 9}, {color = "ff8a3a", size = 1.4, lifetime = 0.5})
             end
             if s.kind == 5 and pulsing and i <= 3 then puff({x = s.x, y = s.y + 3, z = s.z}, {color = "a8ff3a", size = 0.12, lifetime = 0.5, amount = 5, speed = 0.6, gravity = 9}) end
@@ -163,14 +165,23 @@ hook.Add("Render", "Isles.scene", function(dt)
     end
 
     if d.fire and clock >= smoke then
-        smoke = clock + 0.5
+        smoke = clock + 0.2
         local puffs = 0
         for _, e in ipairs(ecs.nearby(me, 40, {"Fire"})) do
-            if puffs < 3 and e.Fire.burning and math.random() < 0.5 then
+            if puffs < 3 and e.Fire.burning and math.random() < 0.4 then
                 puffs = puffs + 1
-                puff({x = e.Position.x, y = (e.Position.y or 0) + 2, z = e.Position.z}, {color = "57504a", size = 0.5, lifetime = 1.1, amount = 6, speed = 1.5, gravity = -2})
+                local y = e.Position.y or 0
+                -- Fire lights the walls round it. The game allows four short lights at once.
+                scene.light({x = e.Position.x, y = y + 2, z = e.Position.z}, {color = "ff8a3a", size = 13, lifetime = 0.25, energy = 2 + math.random() * 2})
+                puff({x = e.Position.x, y = y + 2.5, z = e.Position.z}, {color = math.random() < 0.5 and "57504a" or "ff9a3c", size = 0.35, lifetime = 1.1, amount = 7, speed = 1.8, gravity = -3})
             end
         end
+    end
+
+    -- Drifting petals or dust near the player whenever the isle is quiet.
+    if clock >= breeze and not d.falling and not d.fire and not d.tx then
+        breeze = clock + 1.6
+        puff({x = me.x - 5 + math.random() * 10, y = me.y + 2.5, z = me.z - 5 + math.random() * 10}, {color = me.x < -44 and "f0c0d8" or "fff0d0", size = 0.05, lifetime = 1.5, amount = 7, speed = 0.8, gravity = 0.4})
     end
 end)
 
