@@ -18,7 +18,7 @@ test('the package lists every file it needs, inside the documented limits', () =
       if (p.shape === 'triangles') { assert.ok(p.vertices.length >= 3 && p.vertices.length <= 768 && p.indices.length <= 768 && p.indices.length % 3 === 0, id); assert.ok(p.vertices.flat().every(v => Math.abs(v) <= 30) && p.indices.every(i => i < p.vertices.length), id); }
       if (p.shape === 'profile') assert.ok(p.sides >= 3 && p.sides <= 20 && p.profile.length >= 2 && p.profile.length <= 16, id); if (p.material) assert.ok(materials[p.material] && !p.glow, `${id} material`); }
   }
-  for (const m of ['ring_meteor', 'ring_bolt', 'ring_rubble', 'ring_fissure', 'ring_drip', 'meteor', 'tide', 'funnel_low', 'funnel_high']) assert.ok(MODELS[m].length <= 64, `${m} is a local model`);
+  for (const m of ['ring_meteor', 'ring_bolt', 'ring_rubble', 'ring_fissure', 'meteor', 'tide', 'funnel_low', 'funnel_high']) assert.ok(MODELS[m].length <= 64, `${m} is a local model`);
   for (const f of world.files.filter(f => f.startsWith('audio/'))) { const w = readFileSync(new URL(f, root)); assert.equal(w.toString('latin1', 0, 4) + w.toString('latin1', 8, 12), 'RIFFWAVE'); assert.equal(w.readUInt16LE(34), 16); assert.ok(w.readUInt32LE(24) >= 8000); }
   const tokens = new Client(new Game(0)).tokens; assert.ok(tokens <= 8192 - 512 && bytes(CLIENT) <= 32768, `${tokens} client tokens`);
   console.log(`package ${total} bytes, client ${tokens} tokens and ${bytes(CLIENT)} bytes`);

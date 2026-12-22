@@ -153,7 +153,7 @@ function walk(p, want, avoid = () => false) {
 }
 // What a careful player does. It sees only what the game shows: markers, flames, the funnel.
 export function careful(game) {
-  const marks = p => (p.client ?? game.players[0].client).models.filter(m => m.m.startsWith('ring_')), RADIUS = { ring_meteor: 4.5, ring_bolt: 4, ring_rubble: 3.2, ring_fissure: 3, ring_drip: 2.4 };
+  const marks = p => (p.client ?? game.players[0].client).models.filter(m => m.m.startsWith('ring_')), RADIUS = { ring_meteor: 4.5, ring_bolt: 4, ring_rubble: 3.2, ring_fissure: 3 };
   const good = { tide: n => n.y >= 8.5, storm: n => n.y < 1, tremor: n => n.y < 1 && !n.roofed, rain: n => n.roofed && n.y < 1, fire: () => true, starfall: () => true, twister: () => true };
   return p => {
     if (!p.view.inside || !['warn', 'live'].includes(p.view.phase)) return;

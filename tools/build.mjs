@@ -380,9 +380,9 @@ const trimYard = sculpt(33, s => {
 const flames = [[0, 0, 1], [-1.4, 1.1, 0.7], [1.5, 0.9, 0.8], [0.9, -1.5, 0.65], [-1.2, -1.3, 0.75], [0.1, 1.8, 0.5], [-1.9, -0.1, 0.55], [1.9, -0.4, 0.5]];
 export const MODELS = {
   // Signs of danger.
-  ring_meteor: K.mark(4.5, 'ff3b1f', 'ff9a3c'), ring_bolt: K.mark(4, 'fff27a', 'ffffff'), ring_rubble: K.mark(3.2, 'ff8c2a', 'ffd08a'), ring_fissure: K.mark(3, 'ff4fa0', 'ffc0dd'), ring_drip: K.mark(2.4, 'a8ff3a', 'e3ffb0'),
+  ring_meteor: K.mark(4.5, 'ff3b1f', 'ff9a3c'), ring_bolt: K.mark(4, 'fff27a', 'ffffff'), ring_rubble: K.mark(3.2, 'ff8c2a', 'ffd08a'), ring_fissure: K.mark(3, 'ff4fa0', 'ffc0dd'),
   meteor: [...sculpt(40, s => { s.paint('3a2a26', 'stone').lump([0, 0, 0], [2.7, 2.4, 2.6], 0.2, 8, 5); K.flameParts(s, [[0, 0.3, 1.5], [0.5, -0.2, 1.1], [-0.5, 0, 1.2]]); }), blob([0.5, 0.4, 0.3], [1.7, 1.6, 1.7], 'ff7a2a', GLOW), blob([-0.5, -0.3, -0.4], [1.5, 1.4, 1.5], 'ffc04a', GLOW)],
-  tide: [-15, 15].flatMap(x => [-15, 15].map(z => part('plate', [x, 0, z], [30, 0.1, 30], '3d8fae', M('water')))),
+  tide: sculpt(53, s => s.paint('3d8fae', 'water').box([0, 0, 0], [60, 0.1, 60])), // not a 'plate': the game cuts its corners off, which left holes in the sea
   funnel_low: K.twister(9, 0, 0.62, ['8a7a66', '9d8d78', '6b5e4a']), funnel_high: K.twister(11, 0.5, 1, ['a39a8c', '8b857b', 'bdb4a8']),
   ember: sculpt(41, s => { s.paint('2b2220', 'stone'); for (const [x, z, k] of flames) s.lump([x, 0.05, z], [k * 1.7, 0.24, k * 1.5], 0.25, 5, 2); s.paint('ff7a22', 'glow'); for (const [x, z, k] of flames) for (let i = 0; i < 1; i++) s.box([x + Math.sin(i * 2) * k * 0.5, 0.15, z + Math.cos(i * 2) * k * 0.5], [k * 0.45, 0.1, k * 0.12], [0, i + x, 0]); s.paint('4b4744', 'canvas'); for (const [x, z, k] of flames) s.lump([x * 0.8, 0.6 + k, z * 0.8], [k, k * 0.8, k], 0.25, 5, 2); }, 20),
   flame: sculpt(42, s => { s.paint('2b1a14', 'stone').lump([0, 0, 0], [5, 0.2, 5], 0.12, 11, 2); K.flameParts(s, flames.map(([x, z, k]) => [x, z, k * 1.5]), 'ff5a1a', 'ffd34a'); }),
@@ -450,7 +450,7 @@ const build = () => {
   const sounds = {
     siren: clip([[0, 1, 280, 620, 0.35], [0, 1, 283, 627, 0.25], [0.9, 1.1, 620, 260, 0.45], [0.9, 1.1, 627, 263, 0.3]]),
     boom: clip([[0, 0.9, 90, 30, 0.7], [0, 0.9, 700, 100, 0.8, 1]]), thunder: clip([[0, 0.12, 3000, 1500, 0.9, 1], [0.05, 1.1, 400, 60, 0.9, 1], [0.05, 1, 60, 35, 0.4]]),
-    crack: clip([[0, 0.1, 1200, 200, 0.7, 0.7], [0.12, 0.4, 500, 80, 0.8, 1]]), splash: clip([[0, 0.5, 1400, 500, 0.5, 1], [0, 0.2, 500, 180, 0.3]]),
+    crack: clip([[0, 0.1, 1200, 200, 0.7, 0.7], [0.12, 0.4, 500, 80, 0.8, 1]]),
     roar: clip([[0, 1.4, 260, 260, 0.55, 1], [0, 1.4, 55, 55, 0.12]], true),
     win: clip([[0, 0.3, 523, 523, 0.3], [0.13, 0.3, 659, 659, 0.3], [0.26, 0.5, 784, 784, 0.35]]), lose: clip([[0, 0.5, 330, 300, 0.35], [0.3, 0.7, 247, 180, 0.35]]), tick: clip([[0, 0.12, 880, 880, 0.3]]),
   };

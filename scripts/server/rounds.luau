@@ -3,7 +3,7 @@
 -- Step moves the round, the disasters and the falling pieces. Anything done to a
 -- player happens in beat(), ten times a second, inside that player's own callbacks.
 -- The isles come from tools/build.mjs through data/isles.json.
-local SECONDS = {lobby = 12, scout = 6, warn = 8, live = 75, results = 7}
+local SECONDS = {lobby = 12, scout = 6, warn = 8, live = 18, results = 7}
 local PAIRS_FROM = 4  -- from this round on, half the rounds bring two disasters
 local SEA = -1.2      -- as in tools/build.mjs
 local PEAK = 7.6      -- the highest the tide gets. Each isle has room above 9 m
@@ -32,13 +32,12 @@ local bag = {}         -- disasters not yet seen since the last shuffle
 -- A strike is a marked spot that turns deadly when its fuse runs out. Every client
 -- draws the marker from the same message. `column` reaches every floor at that spot;
 -- otherwise it hurts only people near the marker's own level.
-local METEOR, BOLT, RUBBLE, FISSURE, DRIP = 1, 2, 3, 4, 5
+local METEOR, BOLT, RUBBLE, FISSURE = 1, 2, 3, 4
 local kinds = {
     {radius = 4.5, damage = 75, column = true},
     {radius = 4, damage = 60},
     {radius = 3.2, damage = 45},
     {radius = 3, damage = 40},
-    {radius = 2.4, damage = 25},
 }
 local strikes, fresh = {}, {}
 
@@ -165,18 +164,19 @@ local function light(run, n)
     entity:set("Position", {x = cell[1], y = cell[2] + 0.02, z = cell[3], yaw = n % 4 * math.pi / 2})
     entity:set("Model", {id = "ember"})
     entity:set("Fire", {burning = false})
-    run.cells[n] = {state = "ember", turns = elapsed + 2.5}
+    run.cells[n] = {state = "ember", turns = elapsed + 2}
     run.shown, run.lit = run.shown + 1, run.lit + 1
     table.insert(run.order, n)
 end
 
-local function farCell(run)
-    local best, far
+-- Somewhere near a player. The smoke gives them time to move.
+local function nearCell(run)
+    local best, least
     for _ = 1, 12 do
         local n = math.random(1, #isle.cells)
         local cell, near = isle.cells[n], 1000
         for _, p in ipairs(living) do near = math.min(near, math.abs(p.x - cell[1]) + math.abs(p.z - cell[3])) end
-        if not run.cells[n] and (not best or near > far) then best, far = n, near end
+        if not run.cells[n] and (not best or near < least) then best, least = n, near end
     end
     return best
 end
@@ -191,8 +191,8 @@ local function burn(run)
         end
     end
     if not due(run, 0.25) then return end
-    if run.lit < 3 then
-        local n = farCell(run)
+    if run.lit < 6 or math.random() < 0.3 then
+        local n = nearCell(run)
         if n then light(run, n) end
     end
     -- When the pool runs low, the oldest ash is taken away. The cell stays burnt.
@@ -209,14 +209,14 @@ local function burn(run)
     end
     for _, n in ipairs(table.clone(run.order)) do
         local cell = run.cells[n]
-        if cell.state == "flame" and math.random() < 0.22 then
+        if cell.state == "flame" and math.random() < 0.45 then
             local links = isle.cells[n]
             light(run, links[math.random(4, math.max(4, #links))] or n)
         end
         if cell.state ~= "ash" and elapsed >= cell.turns then
             local entity = ecs.find("fire" .. n)
             if cell.state == "ember" then
-                cell.state, cell.turns = "flame", elapsed + between(8, 12)
+                cell.state, cell.turns = "flame", elapsed + between(5, 8)
             else
                 cell.state, run.lit = "ash", run.lit - 1
             end
@@ -236,14 +236,14 @@ local disasters = {
     {
         id = "tide", name = "KING TIDE", tip = "The sea is rising. Climb as high as you can.",
         clash = {storm = true, tremor = true, fire = true, rain = true, twister = true, starfall = true}, -- too little high ground to share
-        step = function() water = SEA + (PEAK - SEA) * math.min(1, elapsed / 52) end,
+        step = function() water = SEA + (PEAK - SEA) * math.min(1, elapsed / 14) end,
         -- The harm is in beat(): deep water hurts whether it is the tide or the sea.
     },
     {
-        id = "starfall", name = "STARFALL", tip = "Red rings mark every impact. Do not be inside one.",
+        id = "starfall", name = "STARFALL", tip = "Red rings mark every impact. Get out of them: roofs do not help.",
         clash = {},
         step = function(run)
-            if not due(run, 1.6 - 0.6 * math.min(1, elapsed / 60)) then return end
+            if not due(run, 1.4 - 0.4 * elapsed / SECONDS.live) then return end
             for _ = 1, math.min(4, 1 + math.ceil(#living / 5)) do
                 local spot = anywhere(28)
                 strike(METEOR, spot.x, spot.z, 2.6)
@@ -255,7 +255,7 @@ local disasters = {
         id = "storm", name = "SKY FORGE", tip = "Lightning hunts the highest. Stay low, off roofs and steps.",
         clash = {tide = true},
         step = function(run)
-            if not due(run, 1.3) then return end
+            if not due(run, 1.1) then return end
             for _, p in ipairs(living) do
                 if p.y - FEET > 2.5 and math.random() < 0.7 then aim(BOLT, p, 0.8, 1) end
             end
@@ -284,16 +284,16 @@ local disasters = {
         clash = {tide = true, rain = true},
         step = function(run)
             if elapsed >= (run.fall or 1) then
-                run.fall = elapsed + 2.6
+                run.fall = elapsed + 1.3
                 local piece = pieces[math.random(1, math.max(1, #pieces))]
                 if piece then loosen(piece) end
             end
-            if not due(run, 1.7) then return end
+            if not due(run, 1.2) then return end
             for _, p in ipairs(living) do
                 if p.y - FEET > 1.5 or roofed(p) then
                     aim(RUBBLE, p, 1, 1.2)
-                elseif math.random() < 0.4 then
-                    aim(FISSURE, p, 4, 2.3)
+                elseif math.random() < 0.75 then
+                    aim(FISSURE, p, 3, 2)
                 end
             end
         end,
@@ -304,14 +304,14 @@ local disasters = {
         step = function(run)
             if not run.x then
                 local start = math.random() * 2 * math.pi
-                run.x, run.z = isle.x + 34 * math.cos(start), isle.z + 34 * math.sin(start)
+                run.x, run.z = isle.x + 30 * math.cos(start), isle.z + 30 * math.sin(start)
             end
-            if due(run, 5) then
-                run.goal = math.random() < 0.55 and someone() or anywhere(24)
+            if due(run, 3) then
+                run.goal = math.random() < 0.8 and someone() or anywhere(24)
             end
             local dx, dz = run.goal.x - run.x, run.goal.z - run.z
             local far = math.sqrt(dx * dx + dz * dz)
-            local pace = (2.8 + 1.2 * math.min(1, elapsed / 60)) * (active[2] and 0.65 or 1) / HZ
+            local pace = (3.6 + 1.2 * elapsed / SECONDS.live) * (active[2] and 0.65 or 1) / HZ
             if far > pace then run.x, run.z = run.x + dx / far * pace, run.z + dz / far * pace end
             if now % 30 == 0 then shock(run.x, run.z, 6) end
         end,
@@ -340,17 +340,13 @@ local disasters = {
         end,
     },
     {
-        id = "rain", name = "GREEN RAIN", tip = "It burns. Find a roof, and watch for the ones that leak.",
+        id = "rain", name = "GREEN RAIN", tip = "It burns. Get under any roof and stay there.",
         clash = {tide = true, tremor = true},
         step = function(run)
-            run.falling = elapsed % 17 < 12 and elapsed > 2 -- showers, with a few seconds to change roof
-            if not due(run, 2.4) then return end
-            for _, p in ipairs(living) do
-                if math.random() < 0.6 and roofed(p) then aim(DRIP, p, 1.2, 2) end
-            end
+            run.falling = elapsed > 2
         end,
         touch = function(player, me, share, run)
-            if run.falling and not roofed(player) then hurt(me, 9 * share, "GREEN RAIN") end
+            if run.falling and not roofed(player) then hurt(me, 12 * share, "GREEN RAIN") end
         end,
     },
 }

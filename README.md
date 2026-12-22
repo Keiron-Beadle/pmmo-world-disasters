@@ -6,7 +6,7 @@ Hear the siren, learn what is coming, and be standing when it stops. A survival 
 
 ![The map from above](preview.png)
 
-Everyone waits on the Lookout in the middle of the sea. Each round takes them to one of three isles, names a disaster, and gives them eight seconds before 75 seconds of it. The fallen watch from the Lookout until the next round. From round four, up to half the rounds bring two at once, though the tide always comes alone. Streaks and rounds survived are saved.
+Everyone waits on the Lookout in the middle of the sea. Each round takes them to one of three isles, names a disaster, and gives them eight seconds before 18 seconds of it. The fallen watch from the Lookout until the next round. From round four, up to half the rounds bring two at once, though the tide always comes alone. Streaks and rounds survived are saved.
 
 | Isle | Character |
 | --- | --- |
@@ -22,7 +22,7 @@ Everyone waits on the Lookout in the middle of the sea. Each round takes them to
 | Wildfire | Each patch smokes, burns once, then is safe ash |
 | Tremor | Leave the buildings for open ground, and dodge the fissures |
 | The Reaping Wind | Keep away from the funnel. A roof weakens its pull |
-| Green Rain | Get under a roof, and move when it leaks |
+| Green Rain | Get under any roof and stay there |
 
 ## Changing it
 

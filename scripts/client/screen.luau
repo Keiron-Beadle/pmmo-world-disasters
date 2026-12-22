@@ -17,11 +17,11 @@ local roaring = false
 local SEA = -1.2
 local TILE = 30
 
--- By strike kind: meteor, lightning, rubble, fissure, drip.
-local marks = {"ring_meteor", "ring_bolt", "ring_rubble", "ring_fissure", "ring_drip"}
-local tints = {"ff5a2a", "fff6b0", "c9a06a", "ff6fb0", "a8ff3a"}
-local clips = {"boom", "thunder", "crack", "crack", "splash"}
-local reaches = {130, 160, 60, 60, 25}
+-- By strike kind: meteor, lightning, rubble, fissure.
+local marks = {"ring_meteor", "ring_bolt", "ring_rubble", "ring_fissure"}
+local tints = {"ff5a2a", "fff6b0", "c9a06a", "ff6fb0"}
+local clips = {"boom", "thunder", "crack", "crack"}
+local reaches = {130, 160, 60, 60}
 local markIds = {"m1", "m2", "m3", "m4", "m5", "m6", "m7", "m8", "m9", "m10"}
 local rockIds = {"r1", "r2", "r3", "r4"}
 
@@ -59,10 +59,10 @@ local function land(kind, x, y, z)
     end
     if kind <= 2 then scene.light({x = x, y = y + 3, z = z}, {color = tint, size = 22, lifetime = 0.35, energy = 6}) end
     puff(spot, {color = tint, size = kind == 1 and 0.35 or 0.2, lifetime = 0.9, amount = kind == 1 and 48 or 26, speed = kind == 1 and 11 or 6})
-    if kind ~= 2 and kind ~= 5 then puff(spot, {color = "6b625a", size = 0.45, lifetime = 1.3, amount = 18, speed = 4}) end
+    if kind ~= 2 then puff(spot, {color = "6b625a", size = 0.45, lifetime = 1.3, amount = 18, speed = 4}) end
     audio.playAt(clips[kind], spot, {volume = 0.9, reach = reaches[kind]})
     local me = view.player
-    if me and kind ~= 5 then
+    if me then
         local far = math.abs(me.x - x) + math.abs(me.z - z)
         if far < 30 then camera.shake(0.35 * (1 - far / 30), 0.4) end
     end
@@ -120,7 +120,6 @@ hook.Add("Render", "Isles.scene", function(dt)
                 if pulsing then scene.light({x = s.x + left * 16, y = s.y + left * 48, z = s.z - left * 9}, {color = "ff7a2a", size = 20, lifetime = 0.3, energy = 4}) end
                 scene.trail(markIds[i], {x = s.x + left * 16, y = s.y + left * 48, z = s.z - left * 9}, {color = "ff8a3a", size = 1.4, lifetime = 0.5})
             end
-            if s.kind == 5 and pulsing and i <= 3 then puff({x = s.x, y = s.y + 3, z = s.z}, {color = "a8ff3a", size = 0.12, lifetime = 0.5, amount = 5, speed = 0.6, gravity = 9}) end
         end
     end
 
@@ -279,7 +278,7 @@ hook.Add("Present", "Isles.screen", function()
     end
     cover.visible = live and d.inside and d.rain == true
     if cover.visible then
-        cover.text = d.roofed and "UNDER COVER" or d.falling and "EXPOSED" or "Dry spell: move now"
+        cover.text = d.roofed and "UNDER COVER" or d.falling and "EXPOSED" or "Get under a roof"
         cover.color = d.roofed and green or red
     end
 end)
